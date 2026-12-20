@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Findesh Master Calculator</title>
+<meta name="claude:search" content="Five calculators in one page by Findesh: a SIP and mutual fund return calculator in rupees with step-up and inflation, an INR currency converter for USD, EUR, PLN, CAD, AUD and GBP, a study-in-Europe cost estimator, a EUR to INR student budget, and a 72-hour emergency kit budget. Also called a money toolkit or finance calculator.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column, three tabbed calculators under a shared exchange-rate strip. */
+:root {
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --ink: #0E1B2E;
+  --muted: #566679;
+  --line: #DCE2EA;
+  --accent: #0D6E78;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3F2F3;
+  --warm: #9A6200;
+  --warm-soft: #FFF2D2;
+  --gain: #D98E00;
+  --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1420; --surface: #132033; --ink: #EAF0F7; --muted: #9FB0C4; --line: #263951;
+    --accent: #4FC3CC; --accent-ink: #04262A; --accent-soft: #12303A; --warm: #F2B73D; --warm-soft: #2B2511; --gain: #F2B73D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1420; --surface: #132033; --ink: #EAF0F7; --muted: #9FB0C4; --line: #263951;
+  --accent: #4FC3CC; --accent-ink: #04262A; --accent-soft: #12303A; --warm: #F2B73D; --warm-soft: #2B2511; --gain: #F2B73D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 6vw, 36px); line-height: 1.12; margin: 6px 0 6px; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0 0 18px; max-width: 60ch; }
+h2 { font-family: var(--font-display); font-size: 19px; margin: 0 0 4px; }
+h3 { font-family: var(--font-display); font-size: 15px; margin: 22px 0 8px; }
+
+.rate { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-items: end; margin-bottom: 14px; }
+.rate .note { grid-column: 1 / -1; font-size: 13px; color: var(--muted); margin: 0; }
+.rate .eff { margin: 0; }
+.rate .eff { grid-column: 1 / -1; font-size: 14px; }
+.rate .eff b { font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tabs button { flex: 1 1 auto; font: inherit; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px 20px; }
+.panel > p.sub { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+input, select { width: 100%; min-width: 0; font: inherit; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+.hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+
+.result { margin-top: 18px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; }
+.result .k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.result .v { font-family: var(--font-display); font-size: clamp(24px, 6vw, 32px); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.result .s { font-size: 13px; opacity: .9; font-variant-numeric: tabular-nums; }
+
+.rows { display: grid; gap: 10px; margin-top: 4px; }
+.brow .top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.brow .top span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+.bar { height: 8px; border-radius: 4px; background: var(--accent-soft); margin-top: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+.swap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+.swap button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.out { font-family: var(--font-display); font-size: 26px; font-weight: 700; margin: 12px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.brt { display: grid; grid-template-columns: minmax(0, 1fr) 84px 92px; gap: 8px 10px; align-items: center; }
+.brt .l { font-size: 14px; }
+.brt .r { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+.brt .tot { font-weight: 700; border-top: 1px solid var(--line); padding-top: 8px; }
+
+.kit { display: grid; gap: 0; }
+.krow { display: grid; grid-template-columns: 24px 1fr 84px 92px; gap: 6px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.krow:first-child { border-top: 1px solid var(--line); }
+.krow .name { font-size: 14px; min-width: 0; }
+.krow .name small { display: block; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.krow input[type=number] { padding: 7px 8px; }
+.krow input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+.krow .lt { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; }
+.krow.off .name, .krow.off .lt { opacity: .45; text-decoration: line-through; }
+.khead { display: grid; grid-template-columns: 24px 1fr 84px 92px; gap: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 0 6px; }
+.khead span:nth-child(3), .khead span:nth-child(4) { text-align: right; }
+.callout { margin-top: 16px; background: var(--warm-soft); color: var(--ink); border-radius: 10px; padding: 11px 13px; font-size: 13px; }
+.callout b { color: var(--warm); }
+footer { margin-top: 22px; font-size: 12.5px; color: var(--muted); }
+footer p { margin: 0 0 6px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend .d1 { background: var(--accent); } .legend .d2 { background: var(--gain); }
+.bar.st { display: flex; }
+.bar.st i { border-radius: 0; flex: none; }
+.bar.st b { display: block; height: 100%; background: var(--gain); flex: none; }
+.badge { display: inline-block; margin: 0 0 12px; background: var(--warm-soft); color: var(--warm); font-size: 12.5px; font-weight: 600; border-radius: 6px; padding: 4px 9px; }
+.fxh, .fxr { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
+.fxh { margin-top: 16px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; }
+.fxh span:nth-child(3) { text-align: right; }
+.fxr { padding: 10px 0; border-top: 1px solid var(--line); }
+.fxr .c { font-size: 14px; } .fxr .c b { display: block; font-family: var(--font-display); }
+.fxr .c small { color: var(--muted); font-size: 12px; }
+.fxr .o { text-align: right; font-family: var(--font-display); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fxr input { padding: 7px 8px; }
+@media (max-width: 420px) {
+  .krow { grid-template-columns: 24px 1fr 76px; }
+  .krow .lt { grid-column: 2 / -1; text-align: left; }
+  .khead { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">Findesh · Planning tools</div>
+  <h1>Findesh Master Calculator</h1>
+  <p class="lede">Grow a SIP, convert rupees into six major currencies, plan the cost of studying in Europe and price a 72-hour emergency kit. Every number can be edited.</p>
+
+  <section class="rate" aria-label="Exchange rate">
+    <div><label for="rate">EUR to INR rate</label><input id="rate" type="number" inputmode="decimal" step="0.01" min="0" value="0"></div>
+    <div><label for="fee">Transfer margin or fee (%)</label><input id="fee" type="number" inputmode="decimal" step="0.1" min="0" value="0"></div>
+    <p class="eff">Rate used for currency, study and budget figures: <b id="eff">€1 = ₹0.00</b></p>
+    <p class="note">Type in today's rate, for example from <a href="https://wise.com/gb/currency-converter/eur-to-inr-rate" target="_blank" rel="noopener">Wise</a>. If your bank or transfer service adds a margin, enter it in the margin field.</p>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-sip" aria-controls="p-sip" aria-selected="true" data-tab="sip">SIP / MF</button>
+    <button role="tab" id="t-fx" aria-controls="p-fx" aria-selected="false" data-tab="fx">INR currency</button>
+    <button role="tab" id="t-study" aria-controls="p-study" aria-selected="false" data-tab="study">Study cost</button>
+    <button role="tab" id="t-convert" aria-controls="p-convert" aria-selected="false" data-tab="convert">EUR budget</button>
+    <button role="tab" id="t-kit" aria-controls="p-kit" aria-selected="false" data-tab="kit">72-hour kit</button>
+  </div>
+
+  <!-- SIP -->
+  <section class="panel" id="p-sip" role="tabpanel" aria-labelledby="t-sip">
+    <h2>SIP and mutual fund calculator</h2>
+    <p class="sub">See what a monthly SIP, a lump sum or both could grow to. All amounts are in rupees.</p>
+    <div class="grid">
+      <div><label for="m-sip">Monthly SIP (₹)</label><input id="m-sip" type="number" inputmode="decimal" min="0" value="0"></div>
+      <div><label for="m-lump">Lump sum today (₹)</label><input id="m-lump" type="number" inputmode="decimal" min="0" value="0"></div>
+      <div><label for="m-ret">Expected return (% a year)</label><input id="m-ret" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
+      <div><label for="m-years">Years invested</label><input id="m-years" type="number" inputmode="numeric" min="0" max="50" step="1" value="0"></div>
+      <div><label for="m-step">Yearly SIP step-up (%)</label><input id="m-step" type="number" inputmode="decimal" min="0" step="0.5" value="0"></div>
+      <div><label for="m-inf">Inflation (% a year)</label><input id="m-inf" type="number" inputmode="decimal" min="0" step="0.5" value="0"></div>
+    </div>
+    <div class="result" aria-live="polite">
+      <div><div class="k">Amount invested</div><div class="v" id="m-inv">₹0</div><div class="s" id="m-inv-w"></div></div>
+      <div><div class="k">Estimated returns</div><div class="v" id="m-gain">₹0</div><div class="s" id="m-gain-w"></div></div>
+      <div><div class="k">Maturity value</div><div class="v" id="m-val">₹0</div><div class="s" id="m-val-w"></div></div>
+      <div><div class="k">In today's money</div><div class="v" id="m-real">₹0</div><div class="s">after inflation</div></div>
+    </div>
+    <h3>Year by year</h3>
+    <div class="legend"><span><i class="d1"></i>Invested</span><span><i class="d2"></i>Returns</span></div>
+    <div class="rows" id="m-rows"></div>
+    <div class="callout"><b>An illustration, not a promise.</b> Mutual fund returns are market-linked and change every year. The calculation assumes the same return each year and an instalment at the start of each month. This is not investment advice.</div>
+  </section>
+
+  <!-- FX -->
+  <section class="panel" id="p-fx" role="tabpanel" aria-labelledby="t-fx" hidden>
+    <h2>INR currency converter</h2>
+    <p class="sub">Choose a currency, enter the amount in rupees and today's rate.</p>
+    <div class="grid">
+      <div><label for="fx-amt">Amount (₹)</label><input id="fx-amt" type="number" inputmode="decimal" min="0" value="0"></div>
+      <div><label for="fx-cur">Convert to</label><select id="fx-cur"></select></div>
+      <div><label for="fx-rate" id="fx-rate-l">₹ per 1 unit</label><input id="fx-rate" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+    </div>
+    <div class="result" aria-live="polite"><div><div class="k" id="fx-k">You get</div><div class="v" id="fx-out">0.00</div><div class="s" id="fx-note"></div></div></div>
+    <div class="callout"><b>Rates change every day.</b> Type today's rate from your bank or <a href="https://wise.com/gb/currency-converter/eur-to-inr-rate" target="_blank" rel="noopener">Wise</a>. The margin in the box at the top is added to the rate, and the euro rate is shared with the study and budget tabs.</div>
+  </section>
+
+  <!-- STUDY --><!-- STUDY -->
+  <section class="panel" id="p-study" role="tabpanel" aria-labelledby="t-study" hidden>
+    <h2>Study in Europe cost</h2>
+    <p class="sub">Enter your own figures, or pick a country to fill in rough starting figures that you can change.</p>
+    <div class="grid">
+      <div><label for="s-country">Country</label>
+        <select id="s-country">
+          <option value="custom">Custom (enter your own)</option>
+          <option value="poland">Poland</option><option value="germany">Germany</option><option value="latvia">Latvia</option>
+          <option value="france">France</option><option value="netherlands">Netherlands</option><option value="italy">Italy</option>
+        </select></div>
+      <div><label for="s-years">Programme length (years)</label><input id="s-years" type="number" inputmode="decimal" step="0.5" min="0" value="0"></div>
+      <div><label for="s-tuition">Tuition per year (€)</label><input id="s-tuition" type="number" inputmode="decimal" min="0" value="0"></div>
+      <div><label for="s-living">Living cost per month (€)</label><input id="s-living" type="number" inputmode="decimal" min="0" value="0"></div>
+      <div><label for="s-months">Months lived per year</label><input id="s-months" type="number" inputmode="decimal" min="1" max="12" value="12"></div>
+      <div><label for="s-ins">Insurance per year (€)</label><input id="s-ins" type="number" inputmode="decimal" min="0" value="0"></div>
+      <div><label for="s-setup">One-time setup (€)</label><input id="s-setup" type="number" inputmode="decimal" min="0" value="0"></div>
+    </div>
+    <p class="hint" id="s-note"></p>
+    <p class="hint">Setup covers the visa, flights, first rent deposit and the first weeks of arrival.</p>
+
+    <div class="result" aria-live="polite">
+      <div><div class="k">Total for the programme</div><div class="v" id="s-total-eur">€0</div><div class="s" id="s-total-inr">₹0</div></div>
+      <div><div class="k">Average per year</div><div class="v" id="s-year-eur">€0</div><div class="s" id="s-year-inr">₹0</div></div>
+      <div><div class="k">Average per month</div><div class="v" id="s-month-eur">€0</div><div class="s" id="s-month-inr">₹0</div></div>
+    </div>
+
+    <h3>Where the money goes</h3>
+    <div class="rows" id="s-rows"></div>
+    <div class="callout"><b>Starting figures only.</b> Tuition, rent and insurance differ by university, city and intake. Confirm the numbers with the university and the embassy before you plan around them.</div>
+  </section>
+
+  <!-- CONVERT -->
+  <section class="panel" id="p-convert" role="tabpanel" aria-labelledby="t-convert" hidden>
+    <h2>EUR to INR budget converter</h2>
+    <p class="sub">Convert any amount, then price a monthly student budget in both currencies.</p>
+    <div class="swap">
+      <div><label for="c-amt">Amount</label><input id="c-amt" type="number" inputmode="decimal" min="0" value="0"></div>
+      <button type="button" id="c-swap" aria-label="Swap direction">⇄</button>
+      <div><label for="c-dir">Direction</label>
+        <select id="c-dir"><option value="e2i">EUR to INR</option><option value="i2e">INR to EUR</option></select></div>
+    </div>
+    <div class="out" id="c-out" aria-live="polite"></div>
+    <p class="hint" id="c-note"></p>
+
+    <h3>Monthly budget in Europe</h3>
+    <div class="brt" id="c-grid"></div>
+    <div class="callout"><b>Tip.</b> Compare what two or three transfer services charge for the same amount. A margin difference of 1% adds up over a whole programme.</div>
+  </section>
+
+  <!-- KIT -->
+  <section class="panel" id="p-kit" role="tabpanel" aria-labelledby="t-kit" hidden>
+    <h2>72-hour kit budget</h2>
+    <p class="sub">Quantities follow the checklist: 4 litres of water per person per day, two power banks, a radio and a first-aid kit. Enter the price you see in shops for each item, in euros.</p>
+    <div class="grid">
+      <div><label for="k-adults">Adults</label><input id="k-adults" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+      <div><label for="k-kids">Children</label><input id="k-kids" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+      <div><label for="k-days">Days to cover</label><input id="k-days" type="number" inputmode="numeric" min="1" step="1" value="3"></div>
+    </div>
+    <div class="result" aria-live="polite">
+      <div><div class="k">Kit total</div><div class="v" id="k-total-eur">€0</div><div class="s" id="k-total-inr">₹0</div></div>
+      <div><div class="k">Water to store</div><div class="v" id="k-water">0 L</div><div class="s" id="k-people">0 people</div></div>
+    </div>
+    <h3>Items</h3>
+    <div class="khead"><span></span><span>Item</span><span>Price (€)</span><span>Line total</span></div>
+    <div class="kit" id="k-items"></div>
+    <p class="hint">The box on each row is the price per unit in euros. Untick an item you already own and it drops out of the total.</p>
+    <div class="callout"><b>Not included:</b> emergency cash, prescription medicines and paper copies of documents. Add those separately, using the full checklist.</div>
+  </section>
+
+  <footer>
+    <p>Estimates for planning only, not financial, investment, visa or legal advice.</p>
+    <p>Findesh Master Calculator · by Deshvardhan Raj Sharma · <a href="https://findesh.com" target="_blank" rel="noopener">findesh.com</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var nv = function (id) { var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; };
+  var eur = function (n) { return '€' + Math.round(n).toLocaleString('en-GB'); };
+  var inr = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
+  var eur2 = function (n) { return '€' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var inr2 = function (n) { return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var eff = function () { return nv('rate') * (1 + nv('fee') / 100); };
+
+  /* ---------- tabs (hash routed) ---------- */
+  var TABS = ['sip', 'fx', 'study', 'convert', 'kit'];
+  function showTab(name) {
+    if (TABS.indexOf(name) < 0) name = 'sip';
+    TABS.forEach(function (t) {
+      $('p-' + t).hidden = t !== name;
+      $('t-' + t).setAttribute('aria-selected', t === name ? 'true' : 'false');
+    });
+  }
+  TABS.forEach(function (t) {
+    $('t-' + t).addEventListener('click', function () { location.hash = t; showTab(t); });
+  });
+  window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
+
+  /* ---------- study cost ---------- */
+  var PRESETS = {
+    poland:      { tuition: 3000,  living: 600,  ins: 300,  setup: 1200 },
+    germany:     { tuition: 600,   living: 1000, ins: 1300, setup: 1800 },
+    latvia:      { tuition: 4000,  living: 650,  ins: 400,  setup: 1200 },
+    france:      { tuition: 3000,  living: 1000, ins: 300,  setup: 1500 },
+    netherlands: { tuition: 12000, living: 1100, ins: 1200, setup: 2000 },
+    italy:       { tuition: 2500,  living: 850,  ins: 300,  setup: 1500 }
+  };
+  var NOTES = {
+    poland: 'Fees vary widely by programme and university. Private universities usually charge more.',
+    germany: 'Most public universities charge no tuition, so the tuition figure stands for semester contributions. Some states charge non-EU students. Visa applicants usually need to show proof of funds.',
+    latvia: 'Fees depend on the university and programme.',
+    france: 'Public universities set national fees for non-EU students, higher than for EU students. The figure is an approximation.',
+    netherlands: 'Non-EU students pay an institutional fee that varies by programme.',
+    italy: 'Public university fees often depend on household income and region.',
+    custom: ''
+  };
+  function applyPreset() {
+    $('s-note').textContent = NOTES[$('s-country').value] || '';
+    var p = PRESETS[$('s-country').value];
+    if (!p) return;
+    if (nv('s-years') === 0) $('s-years').value = 2;
+    $('s-tuition').value = p.tuition; $('s-living').value = p.living;
+    $('s-ins').value = p.ins; $('s-setup').value = p.setup;
+  }
+  function study() {
+    var y = nv('s-years') || 1, m = nv('s-months');
+    var parts = [
+      ['Tuition', nv('s-tuition') * y],
+      ['Living costs', nv('s-living') * m * y],
+      ['Health insurance', nv('s-ins') * y],
+      ['One-time setup', nv('s-setup')]
+    ];
+    var total = parts.reduce(function (a, p) { return a + p[1]; }, 0);
+    var r = eff();
+    $('s-total-eur').textContent = eur(total); $('s-total-inr').textContent = inr(total * r);
+    $('s-year-eur').textContent = eur(total / y); $('s-year-inr').textContent = inr(total / y * r);
+    $('s-month-eur').textContent = eur(total / (y * 12)); $('s-month-inr').textContent = inr(total / (y * 12) * r);
+    $('s-rows').innerHTML = parts.map(function (p) {
+      var pct = total ? p[1] / total * 100 : 0;
+      return '<div class="brow"><div class="top"><span>' + p[0] + ' · ' + Math.round(pct) + '%</span><span>' + eur(p[1]) + ' · ' + inr(p[1] * r) + '</span></div><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
+    }).join('');
+  }
+  $('s-country').addEventListener('change', function () { applyPreset(); study(); if ($('s-country').value === 'custom') $('s-note').textContent = ''; });
+  ['s-tuition', 's-living', 's-ins', 's-setup'].forEach(function (id) {
+    $(id).addEventListener('input', function () { $('s-country').value = 'custom'; $('s-note').textContent = ''; study(); });
+  });
+  ['s-years', 's-months'].forEach(function (id) { $(id).addEventListener('input', study); });
+
+  /* ---------- converter + monthly budget ---------- */
+  var LINES = [['Rent and utilities', 0], ['Food and groceries', 0], ['Local transport', 0], ['Phone and internet', 0], ['Study materials', 0], ['Leisure and other', 0]];
+  function buildBudget() {
+    var h = '<div class="l"><b>Per month</b></div><div class="r"><b>EUR</b></div><div class="r"><b>INR</b></div>';
+    LINES.forEach(function (l, i) {
+      h += '<div class="l">' + l[0] + '</div><div><input id="b-' + i + '" type="number" inputmode="decimal" min="0" value="' + l[1] + '" aria-label="' + l[0] + ' in euros"></div><div class="r" id="bi-' + i + '"></div>';
+    });
+    h += '<div class="l tot">Total per month</div><div class="r tot" id="b-te"></div><div class="r tot" id="b-ti"></div>';
+    h += '<div class="l"><b>Total per year</b></div><div class="r"><b id="b-ye"></b></div><div class="r"><b id="b-yi"></b></div>';
+    $('c-grid').innerHTML = h;
+    LINES.forEach(function (l, i) { $('b-' + i).addEventListener('input', convert); });
+  }
+  function convert() {
+    var r = eff(), a = nv('c-amt'), dir = $('c-dir').value;
+    if (dir === 'e2i') {
+      $('c-out').textContent = eur2(a) + ' = ' + inr2(a * r);
+      $('c-note').textContent = 'You pay about ' + inr2(a * r) + ' to send ' + eur2(a) + ', at ₹' + r.toFixed(2) + ' per euro including margin.';
+    } else {
+      $('c-out').textContent = inr2(a) + ' = ' + eur2(r ? a / r : 0);
+      $('c-note').textContent = 'That is the euro amount you receive after the margin, at ₹' + r.toFixed(2) + ' per euro.';
+    }
+    var sum = 0;
+    LINES.forEach(function (l, i) {
+      var v = nv('b-' + i); sum += v; $('bi-' + i).textContent = inr(v * r);
+    });
+    $('b-te').textContent = eur(sum); $('b-ti').textContent = inr(sum * r);
+    $('b-ye').textContent = eur(sum * 12); $('b-yi').textContent = inr(sum * 12 * r);
+  }
+  $('c-amt').addEventListener('input', convert);
+  $('c-dir').addEventListener('change', convert);
+  $('c-swap').addEventListener('click', function () { $('c-dir').value = $('c-dir').value === 'e2i' ? 'i2e' : 'e2i'; convert(); });
+
+  /* ---------- 72-hour kit ---------- */
+  var ITEMS = [
+    { n: 'Drinking water', u: 'litres', rule: 'pd', per: 4, price: 0.35 },
+    { n: 'Long-life food', u: 'person-days', rule: 'pd', per: 1, price: 6 },
+    { n: 'Water purification tablets', u: 'packs', rule: 'fix', q: 1, price: 8 },
+    { n: 'Power banks', u: 'pcs', rule: 'fix', q: 2, price: 20 },
+    { n: 'Battery or hand-crank radio', u: 'pcs', rule: 'fix', q: 1, price: 25 },
+    { n: 'Torch and headlamp', u: 'pcs', rule: 'fix', q: 2, price: 10 },
+    { n: 'Spare batteries', u: 'packs', rule: 'fix', q: 2, price: 6 },
+    { n: 'First-aid kit', u: 'kit', rule: 'fix', q: 1, price: 20 },
+    { n: 'Hygiene supplies', u: 'per person', rule: 'pp', per: 1, price: 6 },
+    { n: 'Thermal blanket', u: 'per person', rule: 'pp', per: 1, price: 4 },
+    { n: 'Manual can opener', u: 'pcs', rule: 'fix', q: 1, price: 5 },
+    { n: 'Printed maps and contact cards', u: 'set', rule: 'fix', q: 1, price: 5 }
+  ];
+  function buildKit() {
+    $('k-items').innerHTML = ITEMS.map(function (it, i) {
+      return '<div class="krow" id="kr-' + i + '"><input type="checkbox" id="kh-' + i + '" checked aria-label="Need ' + it.n + '"><div class="name">' + it.n + '<small id="kq-' + i + '"></small></div><input type="number" inputmode="decimal" min="0" step="0.05" id="kp-' + i + '" value="0" aria-label="Unit price of ' + it.n + '"><div class="lt" id="kl-' + i + '"></div></div>';
+    }).join('');
+    ITEMS.forEach(function (it, i) {
+      $('kh-' + i).addEventListener('change', kit); $('kp-' + i).addEventListener('input', kit);
+    });
+  }
+  function kit() {
+    var people = nv('k-adults') + nv('k-kids'), days = nv('k-days') || 1, r = eff(), total = 0, water = 0;
+    ITEMS.forEach(function (it, i) {
+      var q = it.rule === 'pd' ? it.per * people * days : it.rule === 'pp' ? it.per * people : it.q;
+      var on = $('kh-' + i).checked, line = on ? q * nv('kp-' + i) : 0;
+      if (it.n === 'Drinking water' && on) water = q;
+      total += line;
+      $('kq-' + i).textContent = (Math.round(q * 10) / 10) + ' ' + it.u + ' · price e.g. €' + it.price;
+      $('kl-' + i).textContent = on ? '€' + line.toFixed(2) : '€0.00';
+      $('kr-' + i).classList.toggle('off', !on);
+    });
+    $('k-total-eur').textContent = eur(total); $('k-total-inr').textContent = inr(total * r);
+    $('k-water').textContent = Math.round(water) + ' L'; $('k-people').textContent = people + (people === 1 ? ' person' : ' people') + ' · ' + days + ' days';
+  }
+  ['k-adults', 'k-kids', 'k-days'].forEach(function (id) { $(id).addEventListener('input', kit); });
+
+  /* ---------- SIP / mutual fund ---------- */
+  function words(n) {
+    if (n >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' crore';
+    if (n >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' lakh';
+    return '';
+  }
+  function sip() {
+    var P = nv('m-sip'), L = nv('m-lump'), i = nv('m-ret') / 1200, step = nv('m-step') / 100;
+    var yrs = Math.min(Math.round(nv('m-years')), 50);
+    var bal = L, invested = L, contrib = P, rows = [], m;
+    for (m = 1; m <= yrs * 12; m++) {
+      bal += contrib; invested += contrib; bal *= 1 + i;
+      if (m % 12 === 0) { rows.push([m / 12, invested, bal]); contrib *= 1 + step; }
+    }
+    var gain = bal - invested, real = yrs ? bal / Math.pow(1 + nv('m-inf') / 100, yrs) : 0;
+    $('m-inv').textContent = inr(invested); $('m-inv-w').textContent = words(invested);
+    $('m-gain').textContent = inr(gain); $('m-gain-w').textContent = words(gain);
+    $('m-val').textContent = inr(bal); $('m-val-w').textContent = words(bal);
+    $('m-real').textContent = inr(real);
+    if (!rows.length) { $('m-rows').innerHTML = '<p class="hint">Enter an amount and the number of years to see the growth year by year.</p>'; return; }
+    var shown = rows.length <= 15 ? rows : rows.filter(function (r) { return r[0] % 5 === 0 || r[0] === yrs; });
+    $('m-rows').innerHTML = shown.map(function (r) {
+      var a = bal ? r[1] / bal * 100 : 0, b = bal ? (r[2] - r[1]) / bal * 100 : 0;
+      return '<div class="brow"><div class="top"><span>Year ' + r[0] + '</span><span>' + inr(r[1]) + ' invested · ' + inr(r[2]) + '</span></div><div class="bar st"><i style="width:' + a.toFixed(1) + '%"></i><b style="width:' + Math.max(b, 0).toFixed(1) + '%"></b></div></div>';
+    }).join('');
+  }
+  ['m-sip', 'm-lump', 'm-ret', 'm-years', 'm-step', 'm-inf'].forEach(function (id) { $(id).addEventListener('input', sip); });
+
+  /* ---------- INR to major currencies ---------- */
+  var FX = [
+    { c: 'USD', n: 'US dollar', sym: '$' },
+    { c: 'EUR', n: 'Euro', sym: '€' },
+    { c: 'PLN', n: 'Polish zloty', sym: 'zł ' },
+    { c: 'CAD', n: 'Canadian dollar', sym: 'C$' },
+    { c: 'AUD', n: 'Australian dollar', sym: 'A$' },
+    { c: 'GBP', n: 'British pound', sym: '£' }
+  ];
+  var FXR = { USD: 0, EUR: 0, PLN: 0, CAD: 0, AUD: 0, GBP: 0 };
+  function curFx() { var c = $('fx-cur').value; return FX.filter(function (f) { return f.c === c; })[0]; }
+  function buildFx() {
+    $('fx-cur').innerHTML = FX.map(function (f) { return '<option value="' + f.c + '">' + f.c + ' · ' + f.n + '</option>'; }).join('');
+    $('fx-cur').addEventListener('change', function () { fx(true); });
+    $('fx-amt').addEventListener('input', function () { fx(); });
+    $('fx-rate').addEventListener('input', function () {
+      var f = curFx();
+      if (f.c === 'EUR') { $('rate').value = $('fx-rate').value; updateAll(); }
+      else { FXR[f.c] = nv('fx-rate'); fx(); }
+    });
+  }
+  function fx(switched) {
+    var f = curFx();
+    if (switched) $('fx-rate').value = f.c === 'EUR' ? $('rate').value : FXR[f.c];
+    else if (f.c === 'EUR' && document.activeElement !== $('fx-rate')) $('fx-rate').value = $('rate').value;
+    $('fx-rate-l').textContent = '₹ per 1 ' + f.n;
+    $('fx-k').textContent = 'You get (' + f.c + ')';
+    var a = nv('fx-amt'), rate = nv('fx-rate') * (1 + nv('fee') / 100);
+    var out = rate ? a / rate : 0;
+    $('fx-out').textContent = f.sym + out.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    $('fx-note').textContent = rate ? inr2(a) + ' at ₹' + rate.toFixed(2) + ' per ' + f.n + (nv('fee') ? ' (margin included)' : '') : 'Enter today\'s rate to see the result.';
+  }
+
+  /* ---------- shared ---------- */
+  function updateAll() {
+    $('eff').textContent = '€1 = ₹' + eff().toFixed(2);
+    study(); convert(); kit(); sip(); fx();
+  }
+  ['rate', 'fee'].forEach(function (id) { $(id).addEventListener('input', updateAll); });
+
+  applyPreset(); buildBudget(); buildKit(); buildFx(); updateAll();
+  showTab(location.hash.slice(1));
+})();
+</script>
+
+</body>
+</html>
